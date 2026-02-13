@@ -85,6 +85,14 @@ def scan(
                 file_ext.lower()
                 for file_ext in config["local"]["excluded_file_extensions"]
             ],
+            included_folder_names=[
+                folder_name.lower()
+                for folder_name in config["local"]["included_folder_names"]
+            ],
+            excluded_folder_names=[
+                folder_name.lower()
+                for folder_name in config["local"]["excluded_folder_names"]
+            ],
         ),
     )
 
@@ -156,6 +164,8 @@ def _find_files_to_scan(
     files_in_library,
     included_file_exts,
     excluded_file_exts,
+    included_folder_names,
+    excluded_folder_names,
 ):
     files_to_update = set()
 
@@ -187,6 +197,8 @@ def _find_files_to_scan(
         )
         return True
 
+    included_folder_set = set(included_folder_names)
+    excluded_folder_set = set(excluded_folder_names)
     for absolute_path in file_mtimes:
         relative_path = absolute_path.relative_to(media_dir)
         file_uri = absolute_path.as_uri()
@@ -200,6 +212,11 @@ def _find_files_to_scan(
                 excluded_file_exts,
             )
             and absolute_path not in files_in_library
+            and len(excluded_folder_set.intersection(relative_path.parts)) == 0
+            and (
+                not included_folder_set
+                or len(included_folder_set.intersection(relative_path.parts)) != 0
+            )
         ):
             files_to_update.add(absolute_path)
 
